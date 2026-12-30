@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Manshi — I'm Truly Sorry</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display, Quicksand, and Dancing Script -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Quicksand"', 'sans-serif'],
+                        script: ['"Dancing Script"', 'cursive'],
+                    },
+                    colors: {
+                        cream: '#FDFBF7',
+                        blush: {
+                            50: '#FFF5F7',
+                            100: '#FFE4E9',
+                            200: '#FECDD6',
+                            300: '#FDA4B8',
+                            400: '#F47292',
+                            500: '#E15278',
+                            600: '#C83B62',
+                        },
+                        sage: {
+                            50: '#F4F7F4',
+                            100: '#E3ECE4',
+                            500: '#6B8E73',
+                        },
+                        ink: '#3A2E32',
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        /* Smooth scrolling and base background */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #FFF5F7 0%, #FDFBF7 45%, #FDECEF 100%);
+            color: #3A2E32;
+            overflow-x: hidden;
+        }
+
+        /* Floating ambient petals */
+        .petal {
+            position: fixed;
+            top: -10vh;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.55;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(110vh) translateX(40px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Envelope 3D animation */
+        .envelope-wrapper {
+            perspective: 1200px;
+        }
+
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            backface-visibility: hidden;
+        }
+
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope-letter-preview {
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, opacity 0.6s ease 0.25s;
+        }
+
+        .envelope-open .envelope-letter-preview {
+            transform: translateY(-68px);
+        }
+
+        .wax-seal {
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+
+        .envelope-open .wax-seal {
+            transform: scale(0.75) rotate(-12deg);
+            opacity: 0;
+        }
+
+        /* 3D Appreciation Flip Cards */
+        .flip-card {
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.is-flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front,
+        .flip-card-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Subtle stationery texture */
+        .stationery-card {
+            background-image: linear-gradient(to bottom, rgba(254, 205, 214, 0.14) 1px, transparent 1px);
+            background-size: 100% 2.25rem;
+        }
+
+        /* Gentle fade-up reveal */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-up {
+            animation: fadeUp 0.8s ease forwards;
+        }
+
+        /* Celebration canvas overlay */
+        #celebrationCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen relative selection:bg-blush-200 selection:text-ink">
+
+    <!-- Ambient Floating Petals Container -->
+    <div id="petalsContainer" aria-hidden="true"></div>
+
+    <!-- Celebration Confetti & Hearts Canvas -->
+    <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
+
+    <!-- ========================================================= -->
+    <!-- 1. INTRO OVERLAY: ANIMATED WAX-SEALED ENVELOPE            -->
+    <!-- ========================================================= -->
+    <div id="envelopeOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-4 bg-gradient-to-br from-blush-50 via-cream to-blush-100 transition-opacity duration-700">
+        <div class="text-center mb-8 animate-fade-up">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-white/80 border border-blush-200 text-blush-600 text-xs font-semibold tracking-widest uppercase shadow-sm mb-3">
+                A Special Note
+            </span>
+            <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink">
+                For <span class="text-blush-500 italic">Manshi</span>
+            </h1>
+            <p class="text-sm sm:text-base text-ink/70 mt-2">
+                Tap the wax seal to open your letter
+            </p>
+        </div>
+
+        <!-- Interactive Envelope -->
+        <button id="openEnvelopeBtn" type="button" aria-label="Open apology letter for Manshi"
+            class="envelope-wrapper group relative w-full max-w-sm aspect-[4/3] focus:outline-none cursor-pointer">
+            <div id="envelopeBody" class="relative w-full h-full rounded-2xl shadow-2xl shadow-blush-300/40 bg-blush-100 border border-blush-200 overflow-visible">
+                
+                <!-- Peek of inner letter -->
+                <div class="envelope-letter-preview absolute inset-x-5 top-4 bottom-6 rounded-xl bg-cream border border-blush-100 shadow-md flex flex-col items-center justify-center p-4 text-center z-10">
+                    <p class="font-script text-2xl text-blush-500">Dear Manshi,</p>
+                    <p class="text-xs text-ink/60 mt-1">I'm truly sorry...</p>
+                </div>
+
+                <!-- Envelope Bottom Pocket -->
+                <div class="absolute inset-0 rounded-2xl overflow-hidden z-20 pointer-events-none">
+                    <svg viewBox="0 0 400 300" preserveAspectRatio="none" class="w-full h-full">
+                        <!-- Left triangle -->
+                        <polygon points="0,0 200,160 0,300" fill="#FFE4E9" />
+                        <!-- Right triangle -->
+                        <polygon points="400,0 200,160 400,300" fill="#FFD6DF" />
+                        <!-- Bottom triangle -->
+                        <polygon points="0,300 200,145 400,300" fill="#FFF0F3" />
+                        <!-- Subtle fold lines -->
+                        <polyline points="0,300 200,145 400,300" fill="none" stroke="#FECDD6" stroke-width="2" />
+                    </svg>
+                </div>
+
+                <!-- Envelope Top Flap -->
+                <div class="envelope-flap absolute inset-x-0 top-0 h-3/5 z-30 pointer-events-none">
+                    <svg viewBox="0 0 400 180" preserveAspectRatio="none" class="w-full h-full drop-shadow-md">
+                        <polygon points="0,0 400,0 200,170" fill="#FECDD6" />
+                        <polyline points="0,0 200,170 400,0" fill="none" stroke="#FDA4B8" stroke-width="2" />
+                    </svg>
+                </div>
+
+                <!-- Wax Seal -->
+                <div class="wax-seal absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 z-40">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-blush-400 via-blush-500 to-blush-600 shadow-lg shadow-blush-500/40 border-4 border-blush-300/60 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                        <span class="font-script text-3xl sm:text-4xl text-white drop-shadow">M</span>
+                    </div>
+                </div>
+            </div>
+        </button>
+
+        <p class="mt-8 text-xs text-ink/50 tracking-wide">
+            Made with sincere regret &amp; lots of appreciation
+        </p>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 2. MAIN CONTENT PAGE                                      -->
+    <!-- ========================================================= -->
+    <main id="mainContent" class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-16 opacity-0 pointer-events-none transition-opacity duration-700">
+
+        <!-- Hero Header -->
+        <header class="text-center mb-10 sm:mb-14">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-blush-200 text-blush-600 text-xs font-semibold tracking-wider uppercase shadow-sm mb-4">
+                <span>💌</span>
+                <span>From the bottom of my heart</span>
+            </div>
+            <h1 class="font-serif text-4xl sm:text-5xl font-bold text-ink leading-tight">
+                I'm Really Sorry, <span class="text-blush-500 italic">Manshi</span>
+            </h1>
+            <p class="mt-3 text-base sm:text-lg text-ink/75 max-w-xl mx-auto">
+                You deserve patience, kindness, and a friend who never makes you feel upset. I messed up, and I want to make it right.
+            </p>
+        </header>
+
+        <!-- Sincere Apology Letter Card -->
+        <section aria-labelledby="letter-heading" class="mb-12 sm:mb-16">
+            <div class="relative rounded-3xl bg-cream border border-blush-200/80 shadow-xl shadow-blush-200/30 p-6 sm:p-10 stationery-card overflow-hidden">
+                <!-- Decorative corner ribbon -->
+                <div class="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-blush-100/80 to-transparent rounded-bl-full pointer-events-none"></div>
+
+                <h2 id="letter-heading" class="font-script text-3xl sm:text-4xl text-blush-600 mb-6">
+                    Dear Manshi,
+                </h2>
+
+                <div class="space-y-4 text-ink/85 text-base sm:text-lg leading-relaxed">
+                    <p>
+                        I've been thinking a lot about what happened, and I hate knowing that I hurt you or ruined your mood. There's no excuse for how I acted—I was wrong, and I take full responsibility for it.
+                    </p>
+                    <p>
+                        Your friendship means so much more to me than my ego or being right. You bring so much warmth, honesty, and good energy into my life, and the last thing I ever want is to be the reason your smile fades.
+                    </p>
+                    <p>
+                        I promise to listen better, be more thoughtful, and value your feelings the way you truly deserve. Take all the time you need—I'm here whenever you're ready to talk, and I'm genuinely sorry.
+                    </p>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-blush-200/70 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <p class="text-sm text-ink/60">Truly yours,</p>
+                        <p class="font-script text-3xl text-blush-600 mt-1">Your Sorry Friend</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 text-xs font-medium text-blush-500 bg-blush-50 px-3.5 py-2 rounded-full border border-blush-200 self-start sm:self-auto">
+                        <span>🌸</span>
+                        <span>No excuses, just genuine regret</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Appreciation Flip Cards -->
+        <section aria-labelledby="appreciation-heading" class="mb-12 sm:mb-16">
+            <div class="text-center mb-6 sm:mb-8">
+                <h2 id="appreciation-heading" class="font-serif text-2xl sm:text-3xl font-semibold text-ink">
+                    Why You Mean So Much to Me
+                </h2>
+                <p class="text-sm sm:text-base text-ink/65 mt-1.5">
+                    Tap each card to flip it and read a little reminder
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                <!-- Card 1 -->
+                <button type="button" class="flip-card h-48 w-full text-left focus:outline-none cursor-pointer" onclick="toggleFlipCard(this)">
+                    <div class="flip-card-inner rounded-2xl">
+                        <div class="flip-card-front rounded-2xl bg-white border border-blush-200 shadow-md p-6 flex flex-col items-center justify-center text-center hover:border-blush-400 transition-colors">
+                            <span class="text-4xl mb-3">🌷</span>
+                            <h3 class="font-serif text-xl font-semibold text-ink">Your Kindness</h3>
+                            <span class="mt-2 text-xs font-semibold uppercase tracking-wider text-blush-500">Tap to reveal</span>
+                        </div>
+                        <div class="flip-card-back rounded-2xl bg-gradient-to-br from-blush-500 to-blush-600 text-white shadow-lg p-6 flex flex-col items-center justify-center text-center">
+                            <p class="text-sm sm:text-base leading-relaxed font-medium">
+                                You have one of the purest, most caring hearts. You always notice the little things and look out for the people around you.
+                            </p>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Card 2 -->
+                <button type="button" class="flip-card h-48 w-full text-left focus:outline-none cursor-pointer" onclick="toggleFlipCard(this)">
+                    <div class="flip-card-inner rounded-2xl">
+                        <div class="flip-card-front rounded-2xl bg-white border border-blush-200 shadow-md p-6 flex flex-col items-center justify-center text-center hover:border-blush-400 transition-colors">
+                            <span class="text-4xl mb-3">✨</span>
+                            <h3 class="font-serif text-xl font-semibold text-ink">Your Laughter</h3>
+                            <span class="mt-2 text-xs font-semibold uppercase tracking-wider text-blush-500">Tap to reveal</span>
+                        </div>
+                        <div class="flip-card-back rounded-2xl bg-gradient-to-br from-blush-500 to-blush-600 text-white shadow-lg p-6 flex flex-col items-center justify-center text-center">
+                            <p class="text-sm sm:text-base leading-relaxed font-medium">
+                                Even the most ordinary days become way better when you're around. Your laugh and sense of humor are genuinely contagious.
+                            </p>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Card 3 -->
+                <button type="button" class="flip-card h-48 w-full text-left focus:outline-none cursor-pointer" onclick="toggleFlipCard(this)">
+                    <div class="flip-card-inner rounded-2xl">
+                        <div class="flip-card-front rounded-2xl bg-white border border-blush-200 shadow-md p-6 flex flex-col items-center justify-center text-center hover:border-blush-400 transition-colors">
+                            <span class="text-4xl mb-3">🤍</span>
+                            <h3 class="font-serif text-xl font-semibold text-ink">Your Support</h3>
+                            <span class="mt-2 text-xs font-semibold uppercase tracking-wider text-blush-500">Tap to reveal</span>
+                        </div>
+                        <div class="flip-card-back rounded-2xl bg-gradient-to-br from-blush-500 to-blush-600 text-white shadow-lg p-6 flex flex-col items-center justify-center text-center">
+                            <p class="text-sm sm:text-base leading-relaxed font-medium">
+                                Thank you for always being real with me, standing by me, and making me feel heard. I never want to take that for granted.
+                            </p>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Card 4 -->
+                <button type="button" class="flip-card h-48 w-full text-left focus:outline-none cursor-pointer" onclick="toggleFlipCard(this)">
+                    <div class="flip-card-inner rounded-2xl">
+                        <div class="flip-card-front rounded-2xl bg-white border border-blush-200 shadow-md p-6 flex flex-col items-center justify-center text-center hover:border-blush-400 transition-colors">
+                            <span class="text-4xl mb-3">🦋</span>
+                            <h3 class="font-serif text-xl font-semibold text-ink">Irreplaceable Bond</h3>
+                            <span class="mt-2 text-xs font-semibold uppercase tracking-wider text-blush-500">Tap to reveal</span>
+                        </div>
+                        <div class="flip-card-back rounded-2xl bg-gradient-to-br from-blush-500 to-blush-600 text-white shadow-lg p-6 flex flex-col items-center justify-center text-center">
+                            <p class="text-sm sm:text-base leading-relaxed font-medium">
+                                Friends like you are rare, Manshi. I'm so lucky to have you in my corner, and I'll always cherish our friendship.
+                            </p>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Peace Offering Picker -->
+        <section aria-labelledby="treat-heading" class="mb-12 sm:mb-16">
+            <div class="rounded-3xl bg-white/90 border border-blush-200 shadow-lg shadow-blush-200/25 p-6 sm:p-8">
+                <div class="text-center mb-6">
+                    <span class="inline-block px-3 py-1 rounded-full bg-blush-50 text-blush-600 text-xs font-semibold uppercase tracking-wider mb-2">
+                        Peace Offering
+                    </span>
+                    <h2 id="treat-heading" class="font-serif text-2xl sm:text-3xl font-semibold text-ink">
+                        Pick Your Apology Treat
+                    </h2>
+                    <p class="text-sm sm:text-base text-ink/65 mt-1">
+                        Totally on me—just tap whichever one you're craving most
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4" id="treatGrid">
+                    <button type="button" data-treat="Coffee or Boba Date"
+                        class="treat-btn p-4 rounded-2xl border-2 border-blush-100 bg-blush-50/40 hover:border-blush-300 hover:bg-blush-50 transition-all flex flex-col items-center text-center cursor-pointer">
+                        <span class="text-3xl mb-2">🧋</span>
+                        <span class="text-sm font-semibold text-ink">Coffee / Boba</span>
+                    </button>
+
+                    <button type="button" data-treat="Ice Cream Run"
+                        class="treat-btn p-4 rounded-2xl border-2 border-blush-100 bg-blush-50/40 hover:border-blush-300 hover:bg-blush-50 transition-all flex flex-col items-center text-center cursor-pointer">
+                        <span class="text-3xl mb-2">🍦</span>
+                        <span class="text-sm font-semibold text-ink">Ice Cream</span>
+                    </button>
+
+                    <button type="button" data-treat="Your Favorite Chocolates"
+                        class="treat-btn p-4 rounded-2xl border-2 border-blush-100 bg-blush-50/40 hover:border-blush-300 hover:bg-blush-50 transition-all flex flex-col items-center text-center cursor-pointer">
+                        <span class="text-3xl mb-2">🍫</span>
+                        <span class="text-sm font-semibold text-ink">Chocolates</span>
+                    </button>
+
+                    <button type="button" data-treat="Uninterrupted Rant Session"
+                        class="treat-btn p-4 rounded-2xl border-2 border-blush-100 bg-blush-50/40 hover:border-blush-300 hover:bg-blush-50 transition-all flex flex-col items-center text-center cursor-pointer">
+                        <span class="text-3xl mb-2">🎧</span>
+                        <span class="text-sm font-semibold text-ink">Rant Session</span>
+                    </button>
+                </div>
+
+                <!-- Dynamic Treat Confirmation -->
+                <div id="treatResponse" class="hidden mt-5 p-4 rounded-2xl bg-sage-50 border border-sage-100 text-center transition-all">
+                    <p id="treatResponseText" class="text-sm sm:text-base font-medium text-sage-500"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Forgiveness Prompt -->
+        <section aria-labelledby="forgive-heading" class="mb-8">
+            <div class="rounded-3xl bg-gradient-to-br from-blush-50 via-white to-blush-100/60 border border-blush-200 shadow-xl shadow-blush-200/30 p-7 sm:p-10 text-center">
+                
+                <!-- Default Question State -->
+                <div id="forgivePrompt">
+                    <div class="text-4xl mb-3">🥺💗</div>
+                    <h2 id="forgive-heading" class="font-serif text-2xl sm:text-3xl font-bold text-ink">
+                        Will you forgive me, Manshi?
+                    </h2>
+                    <p id="pleadMessage" class="mt-2 text-sm sm:text-base text-ink/70 min-h-[1.75rem]">
+                        I promise to make it up to you and do much better.
+                    </p>
+
+                    <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                        <button id="forgiveYesBtn" type="button"
+                            class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-blush-500 to-blush-600 text-white font-semibold shadow-lg shadow-blush-400/40 hover:shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer">
+                            Yes, I forgive you! 💖
+                        </button>
+
+                        <button id="forgiveMadBtn" type="button"
+                            class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white border border-blush-300 text-ink/80 font-semibold hover:bg-blush-50 active:scale-95 transition-all cursor-pointer">
+                            Still a little mad 😤
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Celebratory Forgiven State -->
+                <div id="forgivenState" class="hidden py-2 animate-fade-up">
+                    <div class="text-5xl mb-3">🎉💐💖</div>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-blush-600">
+                        Thank You, Manshi!
+                    </h2>
+                    <p class="mt-3 text-base sm:text-lg text-ink/80 max-w-md mx-auto leading-relaxed">
+                        You honestly have the biggest heart. I'm so grateful for you—and your peace offering is officially locked in!
+                    </p>
+                    <p id="finalTreatNote" class="mt-3 text-sm font-semibold text-blush-500"></p>
+                    <button id="replayCelebrationBtn" type="button"
+                        class="mt-6 px-6 py-2.5 rounded-full bg-white border border-blush-200 text-blush-600 text-sm font-semibold hover:bg-blush-50 transition-colors cursor-pointer">
+                        Send More Hearts ✨
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-xs text-ink/50 pt-4 pb-6">
+            Always grateful for your friendship, Manshi 🌷
+        </footer>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- 3. INTERACTIVE JAVASCRIPT                                 -->
+    <!-- ========================================================= -->
+    <script>
+        // Track selected treat and gentle pleading messages
+        let selectedTreat = '';
+        let madClickCount = 0;
+
+        const pleadingMessages = [
+            "Totally fair... take a deep breath, I'll wait right here with extra snacks 🥺",
+            "Okay, what if I add extra dessert AND full listening mode? 🍨",
+            "I know I messed up, Manshi. I really hate seeing you upset 💔",
+            "You're allowed to be mad, just know I'm genuinely sorry from the heart 🌷",
+            "Pretty please? I promise to be the best version of a friend to you ✨"
+        ];
+
+        // Celebration canvas particle state
+        let celebrationParticles = [];
+        let celebrationRunning = false;
+
+        /**
+         * Creates subtle ambient floating petals in the background.
+         */
+        function createAmbientPetals() {
+            const container = document.getElementById('petalsContainer');
+            if (!container) return;
+
+            const symbols = ['🌸', '✿', '❀', '✨', '🌷'];
+            const petalCount = 14;
+
+            for (let i = 0; i < petalCount; i++) {
+                const el = document.createElement('span');
+                el.className = 'petal select-none';
+                el.textContent = symbols[i % symbols.length];
+                el.style.left = (Math.random() * 96) + 'vw';
+                el.style.fontSize = (12 + Math.random() * 12) + 'px';
+                el.style.animationDuration = (11 + Math.random() * 12) + 's';
+                el.style.animationDelay = (-Math.random() * 18) + 's';
+                container.appendChild(el);
+            }
+        }
+
+        /**
+         * Opens the wax-sealed envelope and reveals the main apology page.
+         */
+        function initEnvelope() {
+            const openBtn = document.getElementById('openEnvelopeBtn');
+            const envelopeBody = document.getElementById('envelopeBody');
+            const overlay = document.getElementById('envelopeOverlay');
+            const mainContent = document.getElementById('mainContent');
+
+            if (!openBtn || !envelopeBody || !overlay || !mainContent) return;
+
+            let opened = false;
+
+            openBtn.addEventListener('click', function () {
+                if (opened) return;
+                opened = true;
+
+                envelopeBody.classList.add('envelope-open');
+
+                // Fade out overlay after flap animation completes
+                setTimeout(function () {
+                    overlay.classList.add('opacity-0', 'pointer-events-none');
+                    mainContent.classList.remove('opacity-0', 'pointer-events-none');
+                    mainContent.classList.add('opacity-100');
+                }, 950);
+
+                // Hide overlay completely after fade
+                setTimeout(function () {
+                    overlay.style.display = 'none';
+                }, 1700);
+            });
+        }
+
+        /**
+         * Toggles 3D flip state for appreciation cards.
+         */
+        function toggleFlipCard(cardElement) {
+            if (!cardElement) return;
+            cardElement.classList.toggle('is-flipped');
+        }
+
+        /**
+         * Handles peace offering selection and updates confirmation message.
+         */
+        function initTreatPicker() {
+            const buttons = document.querySelectorAll('.treat-btn');
+            const responseBox = document.getElementById('treatResponse');
+            const responseText = document.getElementById('treatResponseText');
+            const finalTreatNote = document.getElementById('finalTreatNote');
+
+            buttons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    // Reset styles on all buttons
+                    buttons.forEach(function (other) {
+                        other.classList.remove('border-blush-500', 'bg-blush-100/70', 'ring-2', 'ring-blush-200', 'scale-[1.02]');
+                        other.classList.add('border-blush-100', 'bg-blush-50/40');
+                    });
+
+                    // Highlight active selection
+                    btn.classList.remove('border-blush-100', 'bg-blush-50/40');
+                    btn.classList.add('border-blush-500', 'bg-blush-100/70', 'ring-2', 'ring-blush-200', 'scale-[1.02]');
+
+                    selectedTreat = btn.getAttribute('data-treat') || 'A Special Treat';
+
+                    if (responseBox && responseText) {
+                        responseText.textContent = 'Deal! One "' + selectedTreat + '" for Manshi — coming right up whenever you say the word! 💌';
+                        responseBox.classList.remove('hidden');
+                    }
+
+                    if (finalTreatNote) {
+                        finalTreatNote.textContent = 'Confirmed treat: ' + selectedTreat + ' ✨';
+                    }
+                });
+            });
+        }
+
+        /**
+         * Sets up the forgiveness buttons and celebration trigger.
+         */
+        function initForgivenessPrompt() {
+            const yesBtn = document.getElementById('forgiveYesBtn');
+            const madBtn = document.getElementById('forgiveMadBtn');
+            const pleadMessage = document.getElementById('pleadMessage');
+            const forgivePrompt = document.getElementById('forgivePrompt');
+            const forgivenState = document.getElementById('forgivenState');
+            const finalTreatNote = document.getElementById('finalTreatNote');
+            const replayBtn = document.getElementById('replayCelebrationBtn');
+
+            if (madBtn && pleadMessage) {
+                madBtn.addEventListener('click', function () {
+                    const msg = pleadingMessages[madClickCount % pleadingMessages.length];
+                    madClickCount += 1;
+                    pleadMessage.textContent = msg;
+
+                    // Gently emphasize the "Yes" button slightly on each click
+                    if (yesBtn) {
+                        const scale = Math.min(1 + madClickCount * 0.04, 1.16);
+                        yesBtn.style.transform = 'scale(' + scale + ')';
+                    }
+                });
+            }
+
+            if (yesBtn && forgivePrompt && forgivenState) {
+                yesBtn.addEventListener('click', function () {
+                    forgivePrompt.classList.add('hidden');
+                    forgivenState.classList.remove('hidden');
+
+                    if (finalTreatNote && selectedTreat) {
+                        finalTreatNote.textContent = 'Confirmed treat: ' + selectedTreat + ' ✨';
+                    }
+
+                    launchCelebration();
+                });
+            }
+
+            if (replayBtn) {
+                replayBtn.addEventListener('click', function () {
+                    launchCelebration();
+                });
+            }
+        }
+
+        /**
+         * Resizes the celebration canvas to match the viewport.
+         */
+        function resizeCelebrationCanvas() {
+            const canvas = document.getElementById('celebrationCanvas');
+            if (!canvas) return;
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        /**
+         * Launches a burst of pastel confetti and floating hearts on the canvas.
+         */
+        function launchCelebration() {
+            const canvas = document.getElementById('celebrationCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            resizeCelebrationCanvas();
+
+            const colors = ['#E15278', '#F47292', '#FDA4B8', '#FBBF24', '#A78BFA', '#6EE7B7'];
+            const count = 85;
+
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.random() * Math.PI * 2);
+                const speed = 3 + Math.random() * 8;
+                celebrationParticles.push({
+                    x: canvas.width * (0.25 + Math.random() * 0.5),
+                    y: canvas.height * (0.35 + Math.random() * 0.25),
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 4,
+                    size: 6 + Math.random() * 8,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    isHeart: Math.random() > 0.45,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotationSpeed: (Math.random() - 0.5) * 0.16,
+                    alpha: 1,
+                    decay: 0.008 + Math.random() * 0.008
+                });
+            }
+
+            if (!celebrationRunning) {
+                celebrationRunning = true;
+                animateCelebration(canvas, ctx);
+            }
+        }
+
+        /**
+         * Draws a heart shape centered at (0, 0).
+         */
+        function drawHeart(ctx, size) {
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.3, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.3, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        /**
+         * Animation loop for confetti and hearts.
+         */
+        function animateCelebration(canvas, ctx) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = celebrationParticles.length - 1; i >= 0; i--) {
+                const p = celebrationParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.16; // Gentle gravity
+                p.vx *= 0.99;
+                p.rotation += p.rotationSpeed;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0 || p.y > canvas.height + 40) {
+                    celebrationParticles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(p.alpha, 0);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.fillStyle = p.color;
+
+                if (p.isHeart) {
+                    drawHeart(ctx, p.size);
+                } else {
+                    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                }
+
+                ctx.restore();
+            }
+
+            if (celebrationParticles.length > 0) {
+                requestAnimationFrame(function () {
+                    animateCelebration(canvas, ctx);
+                });
+            } else {
+                celebrationRunning = false;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // Initialize everything cleanly on window load
+        window.addEventListener('load', function () {
+            try {
+                createAmbientPetals();
+                initEnvelope();
+                initTreatPicker();
+                initForgivenessPrompt();
+                resizeCelebrationCanvas();
+            } catch (err) {
+                console.error('Initialization error:', err);
+            }
+        });
+
+        window.addEventListener('resize', resizeCelebrationCanvas);
+    </script>
+</body>
+</html>
